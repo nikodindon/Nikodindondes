@@ -160,6 +160,35 @@ export const summaryQueue = pgTable(
 	]
 );
 /**
+ * Éditions quotidiennes (matin 7h, midi 12h, soir 19h, global 23h,
+ * Europe/Paris). Une édition est générée par le LLM à partir des résumés
+ * du jour (`articles.summary`) ; `article_ids` liste les résumés utilisés.
+ * Unicité type + date + langue : une seule édition publiée par type, jour
+ * et langue (sauf régénération explicite avec --force).
+ */
+export const editions = pgTable(
+	'editions',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		type: varchar('type', { length: 10 }).notNull(),
+		date: varchar('date', { length: 10 }).notNull(),
+		language: varchar('language', { length: 2 }).notNull(),
+		title: text('title').notNull(),
+		content: text('content').notNull(),
+		articleIds: jsonb('article_ids').$type<string[]>().notNull().default([]),
+		status: varchar('status', { length: 10 }).notNull().default('draft'),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		uniqueIndex('editions_type_date_language_unique').on(table.type, table.date, table.language),
+		index('editions_date_idx').on(table.date),
+		check('editions_type_check', sql`${table.type} IN ('morning', 'noon', 'evening', 'daily')`),
+		check('editions_language_check', sql`${table.language} IN ('fr', 'en')`),
+		check('editions_status_check', sql`${table.status} IN ('draft', 'published')`)
+	]
+);
+/**
  * Profil / préférences Nikodindondes, une ligne par utilisateur.
  * Volontairement minimal pour le socle : langue, thème, catégories masquées.
  * Les flux choisis par l'utilisateur arriveront dans une table dédiée (v1).

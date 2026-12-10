@@ -1,9 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr" data-theme="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			// Thème appliqué avant le rendu, pour éviter le flash clair/sombre.
+			try {
+				var stored = localStorage.getItem('nikodindondes-theme');
+				var theme = stored && stored !== 'system' ? stored : 'light';
+				if (!stored || stored === 'system') {
+					theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				}
+				document.documentElement.dataset.theme = theme;
+			} catch (e) {
+				/* localStorage indisponible : thème clair par défaut. */
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

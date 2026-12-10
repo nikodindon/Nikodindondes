@@ -5,10 +5,11 @@ génère des résumés intelligents avec un LLM local, produit des rapports narr
 des posts pour les réseaux sociaux, et diffuse des bulletins audio personnalisés en
 text-to-speech.
 
-> **État : socle initial.** Ce dépôt repart au propre (il ne reprend pas le code de
-> Nova-Atlas) : SvelteKit, PostgreSQL, Drizzle et Better Auth sont en place. Les flux RSS,
-> le LLM, la radio, les illustrations et l'interface d'onboarding arrivent dans les
-> étapes suivantes.
+> **État : moteur complet.** Le socle est en place (SvelteKit, PostgreSQL, Drizzle,
+> Better Auth), l'ingestion RSS tourne en continu avec résumés LLM (quota 120/jour),
+> les éditions matin / midi / soir / global sont générées, et l'interface a été
+> refaite (accueil, éditions, articles, compte). Reste la radio et l'onboarding
+> complet.
 
 ## Stack
 
@@ -70,6 +71,47 @@ npm run build          # build de production (adapter-node)
 npm run db:generate    # générer une migration à partir du schéma Drizzle
 npm run db:migrate     # appliquer les migrations (dossier drizzle/)
 npm run db:studio      # explorer la base avec Drizzle Studio
+```
+
+## Éditions quotidiennes
+
+Quatre éditions par jour, générées par le LLM à partir des résumés du jour
+(heures Europe/Paris, voir `config/nikodindondes.yaml`) :
+
+| Édition | Heure | Période couverte                                               |
+| ------- | ----- | -------------------------------------------------------------- |
+| Matin   | 7h    | la nuit, 23h la veille → 7h                                    |
+| Midi    | 12h   | 7h → 12h                                                       |
+| Soir    | 19h   | 12h → 19h                                                      |
+| Global  | 23h   | la journée entière, synthèse des 3 éditions + résumés restants |
+
+Chaque édition utilise au maximum 15 résumés, diversifiés par catégorie
+(max 3 par catégorie au premier passage), dans sa langue (fr ou en).
+Une édition déjà publiée n'est pas régénérée, sauf avec `--force`.
+
+```sh
+npm run editions                              # édition due maintenant (fr + en)
+npm run editions -- --type noon --date 2026-12-10
+npm run editions -- --type daily --date 2026-12-10 --force
+```
+
+Lecture : `/editions` (liste), `/editions/[type]/[date]?lang=fr|en`,
+API `GET /api/editions?type=&date=&lang=`.
+
+## Interface
+
+Accueil coloré avec les 4 éditions du jour, les dernières actualités résumées
+(filtres par catégorie, par langue fr/en, recherche par titre), pages de lecture
+des éditions et des articles, et pages de compte (inscription, connexion,
+profil : langue fr/en/ja, thème clair/sombre/système, catégories masquées).
+
+Les couleurs des catégories sont définies une fois dans `src/lib/categories.ts`.
+L'interface fonctionne sans base : pages avec état vide propre.
+
+```sh
+npm run dev    # http://localhost:5173
+npm run build  # build de production (adapter-node)
+npm start      # lance le build (port 3000 par défaut)
 ```
 
 ## Ingestion RSS / Atom
@@ -160,17 +202,35 @@ email n'est configuré pour l'instant. L'activation passera par
 ```
 src/
   lib/
+    categories.ts         # 22 catégories + couleurs des pastilles
+    editions.ts            # types d'éditions (matin/midi/soir/global)
+    markdown.ts           # rendu markdown minimal et sûr (éditions)
     profile.ts            # locales / thèmes supportés (+ tests)
     auth-client.ts        # client Better Auth côté navigateur
     server/
       auth.ts             # configuration Better Auth
+      config.ts           # config applicative (quota, fetch, éditions)
+      editions/
+        generate.ts       # moteur des éditions (sélection + LLM)
+        store.ts          # accès base : éditions, articles récents
       db/
         index.ts          # pool pg + client Drizzle
-        schema.ts         # tables auth + user_profiles
+        schema.ts         # tables auth + user_profiles + feeds/articles/editions
+      feeds/              # ingestion RSS/Atom, fetch en rotation
+      llm/                # client llama.cpp, file, worker de résumés
   routes/
-    +page.svelte          # page d'accueil (socle)
+    +page.svelte          # accueil : hero, éditions du jour, actualités, filtres
+    +layout.svelte        # en-tête, navigation, thème clair/sombre
+    editions/             # liste et lecture des éditions
+    articles/[id]/        # lecture d'un article résumé
+    connexion/            # formulaire de connexion
+    inscription/          # formulaire d'inscription
+    profil/               # préférences (langue, thème, catégories masquées)
+    api/editions/         # API publique des éditions (JSON)
     api/auth/[...all]/    # point d'entrée HTTP Better Auth
     api/health/           # santé app + PostgreSQL (healthcheck Docker)
+scripts/
+  ingest.ts fetch-loop.ts summarize.ts editions.ts   # workers CLI
 drizzle/                  # migrations SQL générées par drizzle-kit
 Dockerfile                # image Node 26, multi-étapes
 docker-compose.yml        # app + PostgreSQL 18 + service migrate
@@ -197,10 +257,13 @@ docker-compose.yml        # app + PostgreSQL 18 + service migrate
   en continu sur le serveur (systemd / Docker) et le premier run réel.
 - LLM : client llama.cpp (OpenAI-compatible), file priorisée, quota
   120 résumés/jour implémentés (`npm run fetch-loop`, `npm run summarize`).
-  Reste : éditions matin / midi / soir + rapport global.
+  Éditions matin / midi / soir + rapport global implémentées (`npm run editions`).
+  Reste : lancer `fetch-loop` + `summarize` + `editions` en continu sur le
+  serveur (systemd / Docker) et le premier run réel.
+- Interface : accueil, éditions, articles, compte refaits (thème clair/sombre,
+  pastilles de catégorie colorées, filtres, recherche). Reste : onboarding
+  complet (choix des flux par l'utilisateur) et pages radio.
 - Radio : bulletins avec Edge TTS, radio personnelle, Kokoro-82M en test futur.
 - Illustrations automatiques : sources, licences, approbation.
-- Onboarding utilisateur : langues, centres d'intérêt, choix des flux (modifiables après).
-- Interface d'inscription / connexion et pages de compte.
 - Vérification d'email (transport à choisir) et 2FA / passkeys (plugins Better Auth).
 - CI : ajouter un service PostgreSQL pour tester les migrations contre une vraie base.

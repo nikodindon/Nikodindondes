@@ -22,6 +22,7 @@
 		"ingest": "tsx scripts/ingest.ts",
 		"fetch-loop": "tsx scripts/fetch-loop.ts",
 		"summarize": "tsx scripts/summarize.ts",
+		"editions": "tsx scripts/editions.ts",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
