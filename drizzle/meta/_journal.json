@@ -8,6 +8,13 @@
 			"when": 1796892825660,
 			"tag": "0000_gray_scourge",
 			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "7",
+			"when": 1796899417800,
+			"tag": "0001_crazy_master_mold",
+			"breakpoints": true
 		}
 	]
 }

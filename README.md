@@ -72,6 +72,34 @@ npm run db:migrate     # appliquer les migrations (dossier drizzle/)
 npm run db:studio      # explorer la base avec Drizzle Studio
 ```
 
+## Ingestion RSS / Atom
+
+La liste des flux est dans `config/feeds.yaml` : 108 flux, 22 catégories,
+français et anglais seulement (fusion du 10 déc 2026, voir
+`workspace/your_files/Flux_Finaux_Nikodindondes.md` dans les archives du
+projet). Chaque URL y est suivie d'un commentaire `# fr` ou `# en`.
+
+```sh
+npm run ingest   # lit config/feeds.yaml, ingère tous les flux en PostgreSQL
+```
+
+Fonctionnement (`src/lib/server/feeds/`) :
+
+- `config.ts` parse la liste des flux (format simple, sans dépendance YAML :
+  la langue est dans le commentaire `# fr` / `# en` de chaque ligne).
+- `ingest.ts` télécharge chaque flux avec un User-Agent navigateur et un
+  timeout de 20 s, parse le RSS/Atom avec `rss-parser`, et insère les
+  articles dans la table `articles` (déduplication par URL unique, puis par
+  hash SHA-256 titre + lien : un article déjà présent n'est jamais réinséré
+  ni écrasé). L'état de chaque flux est suivi dans la table `feeds`
+  (`last_fetched_at`, `last_error`, `is_active`).
+- Un flux en erreur (404, timeout, XML invalide) n'interrompt pas les
+  autres : l'erreur est enregistrée et le résumé final l'indique. Le script
+  sort en erreur si plus de la moitié des flux échouent.
+- Fréquence prévue : toutes les 30 minutes (scheduler à venir — pas de
+  tâche de fond dans cette étape). Pas de résumé LLM dans l'ingestion :
+  `articles.summary` est réservé à l'étape suivante (llama.cpp / Ornith).
+
 ## Authentification
 
 Better Auth, email/mot de passe, sessions persistées en PostgreSQL (7 jours,
@@ -123,7 +151,9 @@ docker-compose.yml        # app + PostgreSQL 18 + service migrate
 
 ## Reste à décider / à construire ensuite
 
-- Flux RSS / Atom : ingestion, Source Manager, découverte, santé des flux.
+- Flux RSS / Atom : liste finale 108 flux fr/en dans `config/feeds.yaml`,
+  ingestion implémentée (`npm run ingest`, fetch 30 min prévu, déduplication,
+  PostgreSQL). Reste : le scheduler 30 min.
 - LLM : passerelle llama.cpp (client OpenAI-compatible), résumés et éditions.
 - Radio : bulletins avec Edge TTS, radio personnelle, Kokoro-82M en test futur.
 - Illustrations automatiques : sources, licences, approbation.

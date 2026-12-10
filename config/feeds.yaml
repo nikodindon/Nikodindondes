@@ -20,153 +20,153 @@
 # ============================================================
 
 afrique:
-  - https://news.google.com/rss/search?q=Africa&hl=en&gl=US&ceid=US:en  # en
-  - https://news.google.com/rss/search?q=Afrique&hl=fr&gl=FR&ceid=FR:fr  # fr
-  - https://news.google.com/rss/search?q=Nigeria&hl=en&gl=NG&ceid=NG:en  # en
-  - https://news.google.com/rss/search?q=South+Africa&hl=en&gl=ZA&ceid=ZA:en  # en
+  - https://news.google.com/rss/search?q=Africa&hl=en&gl=US&ceid=US:en # en
+  - https://news.google.com/rss/search?q=Afrique&hl=fr&gl=FR&ceid=FR:fr # fr
+  - https://news.google.com/rss/search?q=Nigeria&hl=en&gl=NG&ceid=NG:en # en
+  - https://news.google.com/rss/search?q=South+Africa&hl=en&gl=ZA&ceid=ZA:en # en
 
 amerique_latine:
-  - https://news.google.com/rss/search?q=Am%C3%A9rique+latine&hl=fr&gl=FR&ceid=FR:fr  # fr
-  - https://news.google.com/rss/search?q=Latin+America&hl=en&gl=US&ceid=US:en  # en
+  - https://news.google.com/rss/search?q=Am%C3%A9rique+latine&hl=fr&gl=FR&ceid=FR:fr # fr
+  - https://news.google.com/rss/search?q=Latin+America&hl=en&gl=US&ceid=US:en # en
 
 asie:
-  - https://news.google.com/rss/search?q=Asia&hl=en&gl=US&ceid=US:en  # en
-  - https://news.google.com/rss/search?q=Asie&hl=fr&gl=FR&ceid=FR:fr  # fr
-  - https://news.google.com/rss/search?q=Malaysia&hl=en&gl=MY&ceid=MY:en  # en
-  - https://news.google.com/rss/search?q=Pakistan&hl=en&gl=PK&ceid=PK:en  # en
-  - https://news.google.com/rss/search?q=Philippines&hl=en&gl=PH&ceid=PH:en  # en
-  - https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml  # en
-  - https://phnompenhpost.com/feed  # en
+  - https://news.google.com/rss/search?q=Asia&hl=en&gl=US&ceid=US:en # en
+  - https://news.google.com/rss/search?q=Asie&hl=fr&gl=FR&ceid=FR:fr # fr
+  - https://news.google.com/rss/search?q=Malaysia&hl=en&gl=MY&ceid=MY:en # en
+  - https://news.google.com/rss/search?q=Pakistan&hl=en&gl=PK&ceid=PK:en # en
+  - https://news.google.com/rss/search?q=Philippines&hl=en&gl=PH&ceid=PH:en # en
+  - https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml # en
+  - https://phnompenhpost.com/feed # en
 
 auto:
-  - https://www.caranddriver.com/rss/all.xml  # en
-  - https://www.automobile-propre.com/feed/  # fr
+  - https://www.caranddriver.com/rss/all.xml # en
+  - https://www.automobile-propre.com/feed/ # fr
 
 crypto:
-  - https://cointelegraph.com/rss  # en
-  - https://cryptoslate.com/feed/  # en
-  - https://decrypt.co/feed  # en
-  - https://theblock.co/rss.xml  # en
+  - https://cointelegraph.com/rss # en
+  - https://cryptoslate.com/feed/ # en
+  - https://decrypt.co/feed # en
+  - https://theblock.co/rss.xml # en
 
 culture:
-  - https://pitchfork.com/rss/news/  # en
-  - https://variety.com/feed/  # en
-  - https://www.rollingstone.com/feed/  # en
-  - https://www.courrierinternational.com/feed/rubrique/culture/rss.xml  # fr
-  - https://www.allocine.fr/rss/news.xml  # fr
+  - https://pitchfork.com/rss/news/ # en
+  - https://variety.com/feed/ # en
+  - https://www.rollingstone.com/feed/ # en
+  - https://www.courrierinternational.com/feed/rubrique/culture/rss.xml # fr
+  - https://www.allocine.fr/rss/news.xml # fr
 
 economie:
-  - https://foreignpolicy.com/feed/  # en
-  - https://fr.investing.com/rss/news.rss  # fr
-  - https://www.cnbc.com/id/100003114/device/rss/rss.html  # en
-  - https://www.federalreserve.gov/feeds/press_all.xml  # en
-  - https://www.courrierinternational.com/feed/rubrique/economie/rss.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_flash-eco.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_economie.xml  # fr
+  - https://foreignpolicy.com/feed/ # en
+  - https://fr.investing.com/rss/news.rss # fr
+  - https://www.cnbc.com/id/100003114/device/rss/rss.html # en
+  - https://www.federalreserve.gov/feeds/press_all.xml # en
+  - https://www.courrierinternational.com/feed/rubrique/economie/rss.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_flash-eco.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_economie.xml # fr
 
 environnement:
-  - https://grist.org/feed/  # en
-  - https://www.carbonbrief.org/feed/  # en
-  - https://www.theguardian.com/environment/rss  # en
-  - https://www.courrierinternational.com/feed/rubrique/science-environnement/rss.xml  # fr
-  - https://www.revolution-energetique.com/feed/  # fr
-  - https://reporterre.net/spip.php?page=backend  # fr
+  - https://grist.org/feed/ # en
+  - https://www.carbonbrief.org/feed/ # en
+  - https://www.theguardian.com/environment/rss # en
+  - https://www.courrierinternational.com/feed/rubrique/science-environnement/rss.xml # fr
+  - https://www.revolution-energetique.com/feed/ # fr
+  - https://reporterre.net/spip.php?page=backend # fr
 
 eurasie:
-  - https://astanatimes.com/feed/  # en
-  - https://news.google.com/rss/search?q=Russia&hl=en&gl=US&ceid=US:en  # en
-  - https://www.rt.com/rss/news/  # en
+  - https://astanatimes.com/feed/ # en
+  - https://news.google.com/rss/search?q=Russia&hl=en&gl=US&ceid=US:en # en
+  - https://www.rt.com/rss/news/ # en
 
 europe:
-  - https://news.google.com/rss/search?q=Belgique&hl=fr&gl=BE&ceid=BE:fr  # fr
-  - https://news.google.com/rss/search?q=Europe&hl=en&gl=GB&ceid=GB:en  # en
-  - https://news.google.com/rss/search?q=Europe&hl=fr&gl=FR&ceid=FR:fr  # fr
-  - https://news.google.com/rss/search?q=Ireland&hl=en&gl=IE&ceid=IE:en  # en
+  - https://news.google.com/rss/search?q=Belgique&hl=fr&gl=BE&ceid=BE:fr # fr
+  - https://news.google.com/rss/search?q=Europe&hl=en&gl=GB&ceid=GB:en # en
+  - https://news.google.com/rss/search?q=Europe&hl=fr&gl=FR&ceid=FR:fr # fr
+  - https://news.google.com/rss/search?q=Ireland&hl=en&gl=IE&ceid=IE:en # en
 
 france:
-  - https://www.lefigaro.fr/rss/figaro_actualites.xml  # fr
-  - https://www.courrierinternational.com/feed/rubrique/france/rss.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_flash-actu.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_politique.xml  # fr
-  - https://www.liberation.fr/arc/outboundfeeds/rss/  # fr
-  - https://www.francetvinfo.fr/titres.rss  # fr
+  - https://www.lefigaro.fr/rss/figaro_actualites.xml # fr
+  - https://www.courrierinternational.com/feed/rubrique/france/rss.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_flash-actu.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_politique.xml # fr
+  - https://www.liberation.fr/arc/outboundfeeds/rss/ # fr
+  - https://www.francetvinfo.fr/titres.rss # fr
 
 gaming:
-  - https://fr.ign.com/feed.xml  # fr
-  - https://www.eurogamer.net/?format=rss  # en
-  - https://www.gamespot.com/feeds/news/  # en
-  - https://www.pcgamer.com/rss/  # en
-  - https://www.polygon.com/rss/index.xml  # en
-  - https://www.jeuxvideo.com/rss/rss.xml  # fr
+  - https://fr.ign.com/feed.xml # fr
+  - https://www.eurogamer.net/?format=rss # en
+  - https://www.gamespot.com/feeds/news/ # en
+  - https://www.pcgamer.com/rss/ # en
+  - https://www.polygon.com/rss/index.xml # en
+  - https://www.jeuxvideo.com/rss/rss.xml # fr
 
 geopolitique:
-  - https://feeds.npr.org/1001/rss.xml  # en
-  - https://www.aljazeera.com/xml/rss/all.xml  # en
-  - https://www.france24.com/fr/rss  # fr
-  - https://www.france24.com/en/rss  # en
-  - https://www.theguardian.com/world/rss  # en
-  - https://feeds.bbci.co.uk/news/world/rss.xml  # en
-  - https://www.courrierinternational.com/feed/rubrique/geopolitique/rss.xml  # fr
+  - https://feeds.npr.org/1001/rss.xml # en
+  - https://www.aljazeera.com/xml/rss/all.xml # en
+  - https://www.france24.com/fr/rss # fr
+  - https://www.france24.com/en/rss # en
+  - https://www.theguardian.com/world/rss # en
+  - https://feeds.bbci.co.uk/news/world/rss.xml # en
+  - https://www.courrierinternational.com/feed/rubrique/geopolitique/rss.xml # fr
 
 monde:
-  - https://feeds.nbcnews.com/nbcnews/public/world  # en
-  - https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en  # en
-  - https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr  # fr
-  - https://www.theatlantic.com/feed/all/  # en
-  - https://www.courrierinternational.com/feed/all/rss.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_international.xml  # fr
+  - https://feeds.nbcnews.com/nbcnews/public/world # en
+  - https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en # en
+  - https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr # fr
+  - https://www.theatlantic.com/feed/all/ # en
+  - https://www.courrierinternational.com/feed/all/rss.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_international.xml # fr
 
 monde_arabe:
-  - https://news.google.com/rss/search?q=Middle+East&hl=en&gl=US&ceid=US:en  # en
-  - https://news.google.com/rss/search?q=Moyen-Orient&hl=fr&gl=FR&ceid=FR:fr  # fr
-  - https://www.arabnews.com/rss.xml  # en
-  - https://www.egyptindependent.com/feed/  # en
-  - https://www.hespress.com/feed/  # fr
-  - https://www.tsa-algerie.com/feed/  # fr
+  - https://news.google.com/rss/search?q=Middle+East&hl=en&gl=US&ceid=US:en # en
+  - https://news.google.com/rss/search?q=Moyen-Orient&hl=fr&gl=FR&ceid=FR:fr # fr
+  - https://www.arabnews.com/rss.xml # en
+  - https://www.egyptindependent.com/feed/ # en
+  - https://www.hespress.com/feed/ # fr
+  - https://www.tsa-algerie.com/feed/ # fr
 
 regions:
-  - https://news.google.com/rss/search?q=Bretagne&hl=fr&gl=FR&ceid=FR:fr  # fr
-  - https://www.francetvinfo.fr/france/ile-de-france.rss  # fr
-  - https://www.francetvinfo.fr/france/provence-alpes-cote-d-azur.rss  # fr
+  - https://news.google.com/rss/search?q=Bretagne&hl=fr&gl=FR&ceid=FR:fr # fr
+  - https://www.francetvinfo.fr/france/ile-de-france.rss # fr
+  - https://www.francetvinfo.fr/france/provence-alpes-cote-d-azur.rss # fr
 
 sante:
-  - https://www.statnews.com/feed/  # en
-  - https://www.lefigaro.fr/rss/figaro_sante.xml  # fr
-  - https://www.santepubliquefrance.fr/rss/964  # fr
+  - https://www.statnews.com/feed/ # en
+  - https://www.lefigaro.fr/rss/figaro_sante.xml # fr
+  - https://www.santepubliquefrance.fr/rss/964 # fr
 
 science:
-  - https://www.nature.com/nature.rss  # en
-  - https://www.newscientist.com/feed/  # en
-  - https://www.futura-sciences.com/rss/actualites.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_sciences.xml  # fr
-  - https://www.sciencesetavenir.fr/rss.xml  # fr
+  - https://www.nature.com/nature.rss # en
+  - https://www.newscientist.com/feed/ # en
+  - https://www.futura-sciences.com/rss/actualites.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_sciences.xml # fr
+  - https://www.sciencesetavenir.fr/rss.xml # fr
 
 sciences_humaines:
-  - https://www.lefigaro.fr/rss/figaro_vox.xml  # fr
-  - https://www.france24.com/fr/culture/rss  # fr
-  - https://www.courrierinternational.com/feed/rubrique/societe/rss.xml  # fr
+  - https://www.lefigaro.fr/rss/figaro_vox.xml # fr
+  - https://www.france24.com/fr/culture/rss # fr
+  - https://www.courrierinternational.com/feed/rubrique/societe/rss.xml # fr
 
 societe:
-  - https://theconversation.com/fr/articles.atom  # fr
-  - https://theconversation.com/global/articles.atom  # en
-  - https://www.amnesty.org/en/feed/  # en
-  - https://www.hrw.org/rss  # en
-  - https://www.courrierinternational.com/feed/rubrique/expat/rss.xml  # fr
+  - https://theconversation.com/fr/articles.atom # fr
+  - https://theconversation.com/global/articles.atom # en
+  - https://www.amnesty.org/en/feed/ # en
+  - https://www.hrw.org/rss # en
+  - https://www.courrierinternational.com/feed/rubrique/expat/rss.xml # fr
 
 sport:
-  - https://www.skysports.com/rss/12040  # en
-  - https://www.sport.fr/feed/rss  # fr
-  - https://www.bbc.co.uk/sport/rss.xml  # en
-  - https://www.lefigaro.fr/rss/figaro_football.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_rugby.xml  # fr
-  - https://www.lefigaro.fr/rss/figaro_tennis.xml  # fr
-  - https://www.espn.com/espn/rss/news  # en
+  - https://www.skysports.com/rss/12040 # en
+  - https://www.sport.fr/feed/rss # fr
+  - https://www.bbc.co.uk/sport/rss.xml # en
+  - https://www.lefigaro.fr/rss/figaro_football.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_rugby.xml # fr
+  - https://www.lefigaro.fr/rss/figaro_tennis.xml # fr
+  - https://www.espn.com/espn/rss/news # en
 
 tech:
-  - https://feeds.arstechnica.com/arstechnica/index  # en
-  - https://next.ink/feed/  # fr
-  - https://techcrunch.com/feed/  # en
-  - https://www.engadget.com/rss.xml  # en
-  - https://www.presse-citron.net/feed/  # fr
-  - https://www.theverge.com/rss/index.xml  # en
-  - https://www.wired.com/feed/rss  # en
+  - https://feeds.arstechnica.com/arstechnica/index # en
+  - https://next.ink/feed/ # fr
+  - https://techcrunch.com/feed/ # en
+  - https://www.engadget.com/rss.xml # en
+  - https://www.presse-citron.net/feed/ # fr
+  - https://www.theverge.com/rss/index.xml # en
+  - https://www.wired.com/feed/rss # en

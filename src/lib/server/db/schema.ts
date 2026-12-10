@@ -1,4 +1,15 @@
-import { boolean, check, jsonb, pgTable, text, timestamp, varchar } from 'drizzle-orm/pg-core';
+import {
+	boolean,
+	check,
+	index,
+	jsonb,
+	pgTable,
+	text,
+	timestamp,
+	uniqueIndex,
+	uuid,
+	varchar
+} from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 /**
@@ -56,6 +67,65 @@ export const verification = pgTable('verification', {
 	updatedAt: timestamp('updated_at').notNull().defaultNow()
 });
 
+/**
+ * Flux RSS / Atom suivis par Nikodindondes.
+ * La source de vérité des flux est `config/feeds.yaml` ; cette table est
+ * synchronisée par l'ingestion (upsert par URL) et conserve l'état de santé
+ * de chaque flux (dernier fetch, dernière erreur).
+ */
+export const feeds = pgTable(
+	'feeds',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		url: text('url').notNull(),
+		category: text('category').notNull(),
+		language: varchar('language', { length: 2 }).notNull(),
+		title: text('title'),
+		lastFetchedAt: timestamp('last_fetched_at'),
+		lastError: text('last_error'),
+		isActive: boolean('is_active').notNull().default(true),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		updatedAt: timestamp('updated_at').notNull().defaultNow()
+	},
+	(table) => [
+		uniqueIndex('feeds_url_unique').on(table.url),
+		check('feeds_language_check', sql`${table.language} IN ('fr', 'en')`)
+	]
+);
+
+/**
+ * Articles récupérés par l'ingestion.
+ * `summary` est réservé aux résumés LLM (étape suivante) ; `content_snippet`
+ * est un extrait brut du flux. La déduplication se fait par URL (unique) et
+ * par hash (titre + lien, unique) : un article déjà présent n'est jamais
+ * réinséré ni écrasé.
+ */
+export const articles = pgTable(
+	'articles',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		feedId: uuid('feed_id')
+			.notNull()
+			.references(() => feeds.id, { onDelete: 'cascade' }),
+		url: text('url').notNull(),
+		guid: text('guid'),
+		title: text('title').notNull(),
+		link: text('link').notNull(),
+		publishedAt: timestamp('published_at'),
+		summary: text('summary'),
+		contentSnippet: text('content_snippet'),
+		language: varchar('language', { length: 2 }).notNull(),
+		category: text('category').notNull(),
+		fetchedAt: timestamp('fetched_at').notNull().defaultNow(),
+		hash: text('hash').notNull()
+	},
+	(table) => [
+		uniqueIndex('articles_url_unique').on(table.url),
+		uniqueIndex('articles_hash_unique').on(table.hash),
+		index('articles_feed_published_idx').on(table.feedId, table.publishedAt),
+		index('articles_category_idx').on(table.category)
+	]
+);
 /**
  * Profil / préférences Nikodindondes, une ligne par utilisateur.
  * Volontairement minimal pour le socle : langue, thème, catégories masquées.

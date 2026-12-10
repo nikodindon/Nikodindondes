@@ -6,6 +6,7 @@
 	},
 	"include": [
 		"src",
+		"scripts",
 		"vite.config.ts",
 		"drizzle.config.ts",
 		"prettier.config.js",
