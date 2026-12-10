@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: Install, typecheck, lint, tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 26 LTS
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run check
+        env:
+          BETTER_AUTH_SECRET: ci-dummy-secret-0123456789abcdef0123456789
+          BETTER_AUTH_URL: http://localhost:5173
+          DATABASE_URL: postgres://dummy:dummy@localhost:5432/dummy
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          BETTER_AUTH_SECRET: ci-dummy-secret-0123456789abcdef0123456789
+          BETTER_AUTH_URL: http://localhost:3000
+          DATABASE_URL: postgres://dummy:dummy@localhost:5432/dummy
+
+      - name: Validate docker-compose.yml
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
