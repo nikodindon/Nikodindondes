@@ -1,0 +1,61 @@
+# Nikodindondes — Docker Compose (auto-hébergement simple)
+# Usage : voir README.md (installation en 3 étapes).
+# Aucun secret en dur ici : tout passe par le fichier `.env` (voir .env.example).
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nikodindondes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-nikodindondes}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-nikodindondes} -d ${POSTGRES_DB:-nikodindondes}'
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-nikodindondes}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}@db:5432/${POSTGRES_DB:-nikodindondes}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      PORT: 3000
+      HOST: 0.0.0.0
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+
+  # Migrations Drizzle, en one-shot (profil `tools`) :
+  #   docker compose --profile tools run --rm migrate
+  migrate:
+    profiles: ['tools']
+    build:
+      context: .
+      # Étape `build` de l'image : elle contient encore drizzle-kit (devDependency),
+      # supprimé de l'image finale par `npm prune`.
+      target: build
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-nikodindondes}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}@db:5432/${POSTGRES_DB:-nikodindondes}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ['npm', 'run', 'db:migrate']
+
+volumes:
+  pgdata:
