@@ -109,11 +109,23 @@ docker-compose.yml        # app + PostgreSQL 18 + service migrate
 .github/workflows/ci.yml  # install, typecheck, lint, tests, build, compose config
 ```
 
+## Décisions prises (10 déc 2026)
+
+- **LLM : llama.cpp sur `localhost:8080`, modèle Ornith 1.5 35B MoE**, pour tous
+  les tests de résumés pour le moment. Plus tard, probablement un mélange
+  local + cloud via LiteLLM ou OAuth d'un provider. Côté Docker, l'app devra
+  joindre le LLM via `host.docker.internal:8080`.
+- **TTS radio : Edge TTS pour le moment** (meilleur choix qualité / rapidité
+  gratuits). Idée future, à tester plus tard : **Kokoro-82M** pour maximiser
+  le local (82M, Apache 2.0, léger CPU/GPU, français + japonais, 1 seule voix
+  française `ff_siwis`). Qwen3-TTS 0.6B / 1.7B aussi évoqué (clonage en 3 s,
+  10 langues, mais 4-8 Go de VRAM).
+
 ## Reste à décider / à construire ensuite
 
 - Flux RSS / Atom : ingestion, Source Manager, découverte, santé des flux.
-- LLM local : choix du modèle et de la passerelle (llama.cpp / LiteLLM), résumés et éditions.
-- Radio : TTS (Edge cloud ou Piper local), bulletins, radio personnelle.
+- LLM : passerelle llama.cpp (client OpenAI-compatible), résumés et éditions.
+- Radio : bulletins avec Edge TTS, radio personnelle, Kokoro-82M en test futur.
 - Illustrations automatiques : sources, licences, approbation.
 - Onboarding utilisateur : langues, centres d'intérêt, choix des flux (modifiables après).
 - Interface d'inscription / connexion et pages de compte.
