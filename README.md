@@ -96,9 +96,49 @@ Fonctionnement (`src/lib/server/feeds/`) :
 - Un flux en erreur (404, timeout, XML invalide) n'interrompt pas les
   autres : l'erreur est enregistrée et le résumé final l'indique. Le script
   sort en erreur si plus de la moitié des flux échouent.
-- Fréquence prévue : toutes les 30 minutes (scheduler à venir — pas de
-  tâche de fond dans cette étape). Pas de résumé LLM dans l'ingestion :
-  `articles.summary` est réservé à l'étape suivante (llama.cpp / Ornith).
+- `npm run ingest` ingère les 108 flux en une passe et met les nouveaux
+  articles en file de résumé. Pour le fetch en continu, voir la section
+  suivante (`npm run fetch-loop`) : l'ancien cycle de 30 minutes sur tous
+  les flux est abandonné.
+
+## Architecture LLM : fetch continu, file priorisée, quota 120 résumés/jour
+
+Le serveur llama.cpp tourne en `-np 1` à 15-20 tokens/s : le LLM est le
+goulot d'étranglement du projet, donc on ne résume pas tout ce qui est
+fetché. Le budget journalier est de **120 résumés** (~20 min de
+génération) + les 4 éditions matin / midi / soir / rapport global (~7 min).
+
+Configuration dans `config/nikodindondes.yaml` (surcharges par variables
+d'environnement, voir le fichier) :
+
+| Réglage                              | Défaut                                     | Sens                                                                                 |
+| ------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `max_summaries_per_day`              | 120                                        | Quota journalier de résumés (jour Europe/Paris)                                      |
+| `max_summaries_per_category_per_day` | 6                                          | Plafond par catégorie et par jour (équilibrage)                                      |
+| `fetch_interval_minutes`             | 5                                          | Intervalle entre deux tours de fetch                                                 |
+| `feeds_per_fetch_batch`              | 10                                         | Flux fetchés par tour (les moins récents d'abord)                                    |
+| `summary_max_tokens`                 | 250                                        | Tokens max générés par résumé (~150-200 mots)                                        |
+| `llm_base_url` / `llm_model`         | `localhost:8080/v1` / `ornith-1.5-35b-moe` | llama.cpp, via `LLM_BASE_URL` / `LLM_MODEL` ; en Docker, `host.docker.internal:8080` |
+| `editions`                           | 7h / 12h / 19h / 23h                       | Heures des éditions (à implémenter)                                                  |
+
+Fonctionnement (`src/lib/server/llm/`, `src/lib/server/feeds/fetch-loop.ts`) :
+
+- `npm run fetch-loop` : boucle de fetch en continu (toutes les 5 min,
+  10 flux par tour en rotation, donc chaque flux revérifié toutes les
+  ~55 min). `--once` ne fait qu'un tour. Arrêt propre avec Ctrl+C.
+- `npm run summarize` : une passe du worker — prend les articles en file
+  (`summary_queue`, priorité = fraîcheur), les résume un par un avec
+  llama.cpp (client OpenAI-compatible `/v1/chat/completions`, sans clé,
+  1 retry sur erreur réseau / 5xx), écrit le résumé dans
+  `articles.summary` et marque l'entrée `done` / `failed`. S'arrête quand
+  la file est vide, quand le quota du jour est atteint, quand toutes les
+  catégories concernées sont au plafond, ou après 3 échecs LLM consécutifs.
+  `--once` ne résume qu'un seul article.
+- Le résumé est rédigé dans la langue de l'article (français ou anglais),
+  à partir du titre et de l'extrait du flux uniquement.
+- La radio réutilisera les résumés déjà générés (intro / transitions
+  courtes) au lieu de régénérer des bulletins complets : un bulletin de
+  1 500 mots coûterait à lui seul ~100 s de génération.
 
 ## Authentification
 
@@ -152,9 +192,12 @@ docker-compose.yml        # app + PostgreSQL 18 + service migrate
 ## Reste à décider / à construire ensuite
 
 - Flux RSS / Atom : liste finale 108 flux fr/en dans `config/feeds.yaml`,
-  ingestion implémentée (`npm run ingest`, fetch 30 min prévu, déduplication,
-  PostgreSQL). Reste : le scheduler 30 min.
-- LLM : passerelle llama.cpp (client OpenAI-compatible), résumés et éditions.
+  ingestion implémentée (`npm run ingest`, fetch continu en rotation,
+  déduplication, PostgreSQL). Reste : lancer `fetch-loop` + `summarize`
+  en continu sur le serveur (systemd / Docker) et le premier run réel.
+- LLM : client llama.cpp (OpenAI-compatible), file priorisée, quota
+  120 résumés/jour implémentés (`npm run fetch-loop`, `npm run summarize`).
+  Reste : éditions matin / midi / soir + rapport global.
 - Radio : bulletins avec Edge TTS, radio personnelle, Kokoro-82M en test futur.
 - Illustrations automatiques : sources, licences, approbation.
 - Onboarding utilisateur : langues, centres d'intérêt, choix des flux (modifiables après).

@@ -1,0 +1,52 @@
+# ============================================================
+# Nikodindondes — Configuration applicative
+# ============================================================
+# Fichier lu par `src/lib/server/config.ts` (parseur YAML minimal, sans
+# dépendance externe). Les variables d'environnement priment sur ce
+# fichier : LLM_BASE_URL, LLM_MODEL, MAX_SUMMARIES_PER_DAY,
+# FETCH_INTERVAL_MINUTES, FEEDS_PER_FETCH_BATCH, SUMMARY_MAX_TOKENS.
+# Les valeurs numériques doivent être des entiers strictement positifs.
+# ============================================================
+
+# Nombre maximum de résumés LLM générés par jour (quota journalier).
+# Choisi par NiKo le 10 déc 2026 : à 15-20 tokens/s en local (-np 1),
+# 120 résumés ≈ 20 minutes de génération par jour. Les éditions
+# matin / midi / soir + rapport global (~7 min) s'ajoutent à ce budget.
+max_summaries_per_day: 120
+
+# Nombre maximum de résumés par catégorie et par jour, pour équilibrer
+# la couverture (22 catégories, ~6 flux chacune).
+max_summaries_per_category_per_day: 6
+
+# Fetch en continu, en rotation : intervalle entre deux tours, et nombre
+# de flux fetchés par tour (les moins récemment fetchés d'abord).
+# Avec 108 flux, un tour toutes les 5 minutes de 10 flux ≈ chaque flux
+# est revérifié toutes les ~55 minutes.
+fetch_interval_minutes: 5
+feeds_per_fetch_batch: 10
+
+# Nombre maximum de tokens générés par résumé (~150-200 mots).
+summary_max_tokens: 250
+
+# LLM local (llama.cpp, Ornith 1.5 35B MoE).
+# En local : http://localhost:8080/v1
+# En Docker, l'application doit joindre le LLM de l'hôte : définir
+# LLM_BASE_URL=http://host.docker.internal:8080/v1 (voir .env.example
+# et docker-compose.yml). Sans LLM_BASE_URL, le chargeur utilise
+# http://host.docker.internal:8080/v1 si IN_DOCKER=1, sinon localhost.
+llm_base_url: http://localhost:8080/v1
+llm_model: ornith-1.5-35b-moe
+
+# Délai maximum d'une génération de résumé, en millisecondes.
+# À 15-20 tokens/s, 250 tokens prennent ~15 s ; 5 minutes laissent une
+# large marge pour le prefill et les pics de charge du serveur llama.cpp.
+llm_timeout_ms: 300000
+
+# Éditions quotidiennes (heure locale, Europe/Paris). Les éditions sont
+# générées à partir des résumés du jour ; elles ne sont pas encore
+# implémentées (étape suivante), leurs heures sont déjà figées ici.
+editions:
+  morning: 7
+  noon: 12
+  evening: 19
+  daily: 23

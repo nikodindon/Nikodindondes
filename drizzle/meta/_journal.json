@@ -15,6 +15,13 @@
 			"when": 1796899417800,
 			"tag": "0001_crazy_master_mold",
 			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "7",
+			"when": 1796900556399,
+			"tag": "0002_broad_living_mummy",
+			"breakpoints": true
 		}
 	]
 }

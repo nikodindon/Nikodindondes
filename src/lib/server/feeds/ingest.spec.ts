@@ -50,8 +50,12 @@ const ATOM_SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 
 /** Fausse base en mémoire : mêmes règles que la vraie (unicité URL + hash). */
 class FakeIngestDb implements IngestDb {
-	readonly articles: (ParsedArticle & { feedId: string; language: string; category: string })[] =
-		[];
+	readonly articles: (ParsedArticle & {
+		feedId: string;
+		language: string;
+		category: string;
+		id?: string;
+	})[] = [];
 	readonly feedIds = new Map<string, string>();
 	readonly feedErrors = new Map<string, string | null>();
 
@@ -65,13 +69,18 @@ class FakeIngestDb implements IngestDb {
 
 	insertArticleIfNew(
 		article: ParsedArticle & { feedId: string; language: 'fr' | 'en'; category: string }
-	): Promise<boolean> {
+	): Promise<string | null> {
 		const duplicate = this.articles.some(
 			(existing) => existing.url === article.url || existing.hash === article.hash
 		);
-		if (duplicate) return Promise.resolve(false);
-		this.articles.push(article);
-		return Promise.resolve(true);
+		if (duplicate) return Promise.resolve(null);
+		const id = `article-${this.articles.length + 1}`;
+		this.articles.push({ ...article, id });
+		return Promise.resolve(id);
+	}
+
+	listFeedStates(): Promise<{ url: string; lastFetchedAt: Date | null }[]> {
+		return Promise.resolve([...this.feedIds.keys()].map((url) => ({ url, lastFetchedAt: null })));
 	}
 
 	markFeedFetched(feedId: string, error: string | null): Promise<void> {

@@ -36,6 +36,12 @@ services:
       PORT: 3000
       HOST: 0.0.0.0
       ORIGIN: ${ORIGIN:-http://localhost:3000}
+      # LLM local de l'hôte (llama.cpp sur le port 8080) : vu depuis le
+      # conteneur via host.docker.internal. IN_DOCKER=1 sert aussi de
+      # repli si LLM_BASE_URL n'est pas défini (voir config.ts).
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:8080/v1}
+      LLM_MODEL: ${LLM_MODEL:-ornith-1.5-35b-moe}
+      IN_DOCKER: '1'
     ports:
       - '127.0.0.1:${APP_PORT:-3000}:3000'
 

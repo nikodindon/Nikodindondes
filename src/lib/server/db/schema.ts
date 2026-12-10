@@ -2,6 +2,7 @@ import {
 	boolean,
 	check,
 	index,
+	integer,
 	jsonb,
 	pgTable,
 	text,
@@ -124,6 +125,38 @@ export const articles = pgTable(
 		uniqueIndex('articles_hash_unique').on(table.hash),
 		index('articles_feed_published_idx').on(table.feedId, table.publishedAt),
 		index('articles_category_idx').on(table.category)
+	]
+);
+/**
+ * File d'attente des résumés LLM.
+ * Un article ingéré et non encore résumé y est mis en file (une seule
+ * entrée par article). Le worker (`scripts/summarize.ts`) prend les
+ * entrées `pending` par priorité décroissante, dans la limite du quota
+ * journalier (`max_summaries_per_day`, jour calendaire Europe/Paris).
+ * `priority` est un score entier : plus il est élevé, plus l'article est
+ * traité tôt (fraîcheur d'abord, voir `src/lib/server/llm/queue.ts`).
+ */
+export const summaryQueue = pgTable(
+	'summary_queue',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		articleId: uuid('article_id')
+			.notNull()
+			.references(() => articles.id, { onDelete: 'cascade' }),
+		priority: integer('priority').notNull().default(0),
+		status: varchar('status', { length: 10 }).notNull().default('pending'),
+		attempts: integer('attempts').notNull().default(0),
+		error: text('error'),
+		createdAt: timestamp('created_at').notNull().defaultNow(),
+		processedAt: timestamp('processed_at')
+	},
+	(table) => [
+		uniqueIndex('summary_queue_article_unique').on(table.articleId),
+		index('summary_queue_status_priority_idx').on(table.status, table.priority),
+		check(
+			'summary_queue_status_check',
+			sql`${table.status} IN ('pending', 'processing', 'done', 'failed')`
+		)
 	]
 );
 /**

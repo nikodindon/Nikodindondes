@@ -39,6 +39,8 @@ export interface IngestSummary {
 	startedAt: Date;
 	finishedAt: Date;
 	results: FeedIngestResult[];
+	/** Articles nouvellement insérés (pour la mise en file des résumés). */
+	insertedArticles: { id: string; category: string; publishedAt: Date | null; fetchedAt: Date }[];
 }
 
 export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
@@ -59,10 +61,16 @@ export interface IngestOptions {
  */
 export interface IngestDb {
 	upsertFeed(feed: FeedConfig): Promise<{ id: string }>;
+	/**
+	 * Insère l'article s'il est nouveau (URL et hash uniques).
+	 * Retourne l'id inséré, ou `null` si l'article existait déjà.
+	 */
 	insertArticleIfNew(
 		article: ParsedArticle & { feedId: string; language: 'fr' | 'en'; category: string }
-	): Promise<boolean>;
+	): Promise<string | null>;
 	markFeedFetched(feedId: string, error: string | null, now: Date): Promise<void>;
+	/** État de santé des flux connus en base (pour la rotation du fetch). */
+	listFeedStates(): Promise<{ url: string; lastFetchedAt: Date | null }[]>;
 }
 
 /** Implémentation réelle de `IngestDb` sur Drizzle / PostgreSQL. */
@@ -103,7 +111,7 @@ export function createDrizzleIngestDb(db: IngestDatabase): IngestDb {
 				})
 				.onConflictDoNothing()
 				.returning({ id: articles.id });
-			return row !== undefined;
+			return row?.id ?? null;
 		},
 
 		async markFeedFetched(feedId, error, now) {
@@ -111,6 +119,13 @@ export function createDrizzleIngestDb(db: IngestDatabase): IngestDb {
 				.update(feeds)
 				.set({ lastFetchedAt: now, lastError: error })
 				.where(eq(feeds.id, feedId));
+		},
+
+		async listFeedStates() {
+			const rows = await db
+				.select({ url: feeds.url, lastFetchedAt: feeds.lastFetchedAt })
+				.from(feeds);
+			return rows;
 		}
 	};
 }
@@ -224,6 +239,7 @@ export async function ingestAll(
 	const now = options.now ?? (() => new Date());
 	const startedAt = now();
 	const results: FeedIngestResult[] = [];
+	const insertedArticles: IngestSummary['insertedArticles'] = [];
 	let inserted = 0;
 	let skipped = 0;
 
@@ -235,14 +251,20 @@ export async function ingestAll(
 			feedId = (await db.upsertFeed(feed)).id;
 			const parsed = await fetchFeedArticles(feed, fetchFn, timeoutMs);
 			for (const article of parsed) {
-				const isNew = await db.insertArticleIfNew({
+				const insertedId = await db.insertArticleIfNew({
 					...article,
 					feedId,
 					language: feed.language,
 					category: feed.category
 				});
-				if (isNew) {
+				if (insertedId !== null) {
 					result.inserted += 1;
+					insertedArticles.push({
+						id: insertedId,
+						category: feed.category,
+						publishedAt: article.publishedAt,
+						fetchedAt: now()
+					});
 				} else {
 					result.skipped += 1;
 				}
@@ -274,6 +296,7 @@ export async function ingestAll(
 		skipped,
 		startedAt,
 		finishedAt: now(),
-		results
+		results,
+		insertedArticles
 	};
 }
